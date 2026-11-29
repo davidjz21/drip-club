@@ -520,9 +520,7 @@
       const K_USUARIO = 'dripclub_usuario';
       const K_TOKEN = 'dripclub_token';
 
-      const enPaginas = window.location.pathname.includes('/assets/pages/') ||
-        window.location.href.includes('/assets/pages/');
-      const URL_CUENTA = enPaginas ? 'cuenta.html' : 'assets/pages/cuenta.html';
+      const URL_CUENTA = '/assets/pages/cuenta.html';
 
       function haySesion() {
         return localStorage.getItem(K_SESION) === 'true' && localStorage.getItem(K_USUARIO) !== null && localStorage.getItem(K_TOKEN) !== null;

@@ -46,7 +46,7 @@ public class AuthController {
 
             String redirectUrl = ("ADMIN".equals(rol) || "EMPLEADO".equals(rol))
                     ? "/admin/index.html"
-                    : "assets/pages/cuenta.html";
+                    : "/assets/pages/cuenta.html";
 
             String token = jwtService.generarToken(principal);
 
@@ -79,7 +79,7 @@ public class AuthController {
         String rol = principal.getRol() != null ? principal.getRol().toUpperCase() : "CLIENTE";
         String redirectUrl = ("ADMIN".equals(rol) || "EMPLEADO".equals(rol))
                 ? "/admin/index.html"
-                : "assets/pages/cuenta.html";
+                : "/assets/pages/cuenta.html";
 
         LoginResponse response = new LoginResponse(
                 principal.getIdUsuario(),
