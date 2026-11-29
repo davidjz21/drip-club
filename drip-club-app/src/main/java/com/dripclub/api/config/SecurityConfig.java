@@ -12,14 +12,19 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+import com.dripclub.api.security.JwtAuthenticationFilter;
 
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 
 @Configuration
 @EnableWebSecurity
+@RequiredArgsConstructor
 public class SecurityConfig {
+
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -32,15 +37,10 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityContextRepository securityContextRepository() {
-        return new HttpSessionSecurityContextRepository();
-    }
-
-    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             .csrf(csrf -> csrf.disable())
-            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .formLogin(form -> form.disable())
             .httpBasic(basic -> basic.disable())
             .exceptionHandling(ex -> ex
@@ -58,26 +58,21 @@ public class SecurityConfig {
                 })
             )
             .authorizeHttpRequests(auth -> auth
-                // 1. permitAll
                 .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/logout", "/api/usuarios").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/productos/**", "/api/categorias/**", "/api/subcategorias/**").permitAll()
-                .requestMatchers("/", "/index.html", "/favicon.ico", "/assets/**").permitAll()
+                .requestMatchers("/", "/index.html", "/favicon.ico", "/assets/**", "/admin/**").permitAll()
 
-                // 2. hasRole("ADMIN") unicamente
                 .requestMatchers(HttpMethod.GET, "/api/usuarios").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/usuarios/*/rol", "/api/usuarios/*/activo").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/usuarios/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/direcciones").hasRole("ADMIN")
 
-                // 3. hasAnyRole("ADMIN", "EMPLEADO")
-                .requestMatchers("/admin/**").hasAnyRole("ADMIN", "EMPLEADO")
                 .requestMatchers(HttpMethod.GET, "/api/pedidos", "/api/pedidos/{id}").hasAnyRole("ADMIN", "EMPLEADO")
                 .requestMatchers(HttpMethod.PUT, "/api/pedidos/*/estado").hasAnyRole("ADMIN", "EMPLEADO")
                 .requestMatchers(HttpMethod.POST, "/api/productos/**", "/api/categorias/**", "/api/subcategorias/**").hasAnyRole("ADMIN", "EMPLEADO")
                 .requestMatchers(HttpMethod.PUT, "/api/productos/**", "/api/categorias/**", "/api/subcategorias/**").hasAnyRole("ADMIN", "EMPLEADO")
                 .requestMatchers(HttpMethod.DELETE, "/api/productos/**", "/api/categorias/**", "/api/subcategorias/**").hasAnyRole("ADMIN", "EMPLEADO")
 
-                // 4. authenticated (cualquier rol con sesion)
                 .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/usuarios/{id}").authenticated()
                 .requestMatchers(HttpMethod.PUT, "/api/usuarios/{id}").authenticated()
@@ -85,9 +80,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/pedidos/usuario/**").authenticated()
                 .requestMatchers("/api/direcciones/**").authenticated()
 
-                // 5. cualquier otra ruta: permitAll
                 .anyRequest().permitAll()
-            );
+            )
+            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

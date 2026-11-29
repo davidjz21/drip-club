@@ -2,6 +2,7 @@
 <html lang="es">
 
 <head>
+  <script src="../assets/scripts/api.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Panel de Administracion | Drip Club</title>
@@ -29,6 +30,7 @@
       } catch (e) {
         localStorage.removeItem('dripclub_sesion_iniciada');
         localStorage.removeItem('dripclub_usuario');
+        localStorage.removeItem('dripclub_token');
         location.replace('../index.html');
       }
     })();

@@ -2,6 +2,7 @@
 <html lang="es">
 
 <head>
+  <script src="assets/scripts/api.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Drip Club</title>
@@ -517,13 +518,14 @@
     (function () {
       const K_SESION = 'dripclub_sesion_iniciada';
       const K_USUARIO = 'dripclub_usuario';
+      const K_TOKEN = 'dripclub_token';
 
       const enPaginas = window.location.pathname.includes('/assets/pages/') ||
         window.location.href.includes('/assets/pages/');
       const URL_CUENTA = enPaginas ? 'cuenta.html' : 'assets/pages/cuenta.html';
 
       function haySesion() {
-        return localStorage.getItem(K_SESION) === 'true' && localStorage.getItem(K_USUARIO) !== null;
+        return localStorage.getItem(K_SESION) === 'true' && localStorage.getItem(K_USUARIO) !== null && localStorage.getItem(K_TOKEN) !== null;
       }
 
       function iniciarSesionLocal(usuario) {
@@ -589,6 +591,7 @@
 
             const dataLogin = await respLogin.json();
             localStorage.setItem(K_SESION, 'true');
+            localStorage.setItem(K_TOKEN, dataLogin.token);
             localStorage.setItem(K_USUARIO, JSON.stringify({
               idUsuario: dataLogin.idUsuario,
               nombre: dataLogin.nombre,
@@ -622,6 +625,7 @@
 
             const usuario = await resp.json();
             localStorage.setItem(K_SESION, 'true');
+            localStorage.setItem(K_TOKEN, usuario.token);
             localStorage.setItem(K_USUARIO, JSON.stringify({
               idUsuario: usuario.idUsuario,
               nombre: usuario.nombre,

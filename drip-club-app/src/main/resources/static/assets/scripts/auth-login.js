@@ -1,12 +1,9 @@
-/* ==========================================================================
-   DRIP CLUB - LOGIN DEL MODAL - POST /api/auth/login
-   JavaScript nativo para autenticación contra Spring Security
-   ========================================================================== */
 (function () {
   'use strict';
 
   const K_SESION = 'dripclub_sesion_iniciada';
   const K_USUARIO = 'dripclub_usuario';
+  const K_TOKEN = 'dripclub_token';
   const URL_PANEL_ADMIN = '/admin/index.html';
   const URL_CUENTA = 'assets/pages/cuenta.html';
 
@@ -66,6 +63,7 @@
       }
 
       localStorage.setItem(K_SESION, 'true');
+      localStorage.setItem(K_TOKEN, cuerpo.token);
       localStorage.setItem(K_USUARIO, JSON.stringify({
         idUsuario: cuerpo.idUsuario,
         nombre: cuerpo.nombre,

@@ -5,5 +5,6 @@ public record LoginResponse(
     String nombre,
     String correo,
     String rol,
-    String redirectUrl
+    String redirectUrl,
+    String token
 ) {}

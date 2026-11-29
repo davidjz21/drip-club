@@ -645,6 +645,7 @@
     try {
       localStorage.removeItem('dripclub_sesion_iniciada');
       localStorage.removeItem(K_USUARIO);
+      localStorage.removeItem('dripclub_token');
     } catch (err) { /* almacenamiento no disponible */ }
     location.replace('../index.html');
   }

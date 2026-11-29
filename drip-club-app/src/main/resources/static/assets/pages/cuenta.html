@@ -2,6 +2,7 @@
 <html lang="es">
 
 <head>
+    <script src="../scripts/api.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi Cuenta | Drip Club</title>
@@ -16,6 +17,7 @@
             } catch (e) {
                 localStorage.removeItem('dripclub_sesion_iniciada');
                 localStorage.removeItem('dripclub_usuario');
+                localStorage.removeItem('dripclub_token');
                 window.location.replace('../../index.html');
             }
         })();
@@ -269,6 +271,7 @@
                 } catch (e) { }
                 localStorage.removeItem(K_SESION);
                 localStorage.removeItem(K_USUARIO);
+                localStorage.removeItem('dripclub_token');
                 window.location.href = '../../index.html';
             }
 
