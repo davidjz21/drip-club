@@ -506,13 +506,15 @@
           <option value="ADMIN" ${rolActual === 'ADMIN' ? 'selected' : ''}>ADMIN</option>
         </select>`;
 
-      const textoToggle = u.activo ? 'Desactivar' : 'Reactivar';
+      const textoToggle = esMismo
+        ? 'No puedes desactivar tu propia sesion'
+        : (u.activo ? 'Desactivar' : 'Reactivar');
       const claseToggle = u.activo ? 'btn-outline-danger' : 'btn-outline-success';
       const iconoToggle = u.activo ? 'fa-ban' : 'fa-circle-check';
       const btnToggle = `
         <button type="button" class="btn btn-sm ${claseToggle}" data-action="toggle-activo"
                 data-id="${u.idUsuario}" data-activo="${u.activo}"
-                title="${textoToggle}" ${esMismo ? 'disabled title="No puedes desactivar tu propia sesion"' : ''}>
+                title="${textoToggle}" ${esMismo ? 'disabled' : ''}>
           <i class="fa-solid ${iconoToggle}"></i>
         </button>`;
 

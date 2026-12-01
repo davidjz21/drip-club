@@ -60,7 +60,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/logout", "/api/usuarios").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/productos/**", "/api/categorias/**", "/api/subcategorias/**").permitAll()
-                .requestMatchers("/", "/index.html", "/favicon.ico", "/assets/**", "/admin/**").permitAll()
+                .requestMatchers("/", "/index.html", "/favicon.ico", "/error", "/assets/**", "/admin/**").permitAll()
 
                 .requestMatchers(HttpMethod.GET, "/api/usuarios").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/usuarios/*/rol", "/api/usuarios/*/activo").hasRole("ADMIN")
@@ -80,7 +80,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/pedidos/usuario/**").authenticated()
                 .requestMatchers("/api/direcciones/**").authenticated()
 
-                .anyRequest().permitAll()
+                .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
