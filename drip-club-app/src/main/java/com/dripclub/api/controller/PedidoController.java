@@ -4,7 +4,7 @@ import com.dripclub.api.dto.PedidoDetalleDTO;
 import com.dripclub.api.dto.PedidoRequest;
 import com.dripclub.api.dto.PedidoResumenDTO;
 import com.dripclub.api.model.Pedido;
-import com.dripclub.api.security.UsuarioPrincipal;
+import com.dripclub.api.util.AutorizacionHelper;
 import com.dripclub.api.service.PedidoService;
 import jakarta.validation.Valid;
 import org.springframework.http.*;
@@ -35,12 +35,8 @@ public class PedidoController {
 
     @GetMapping("/usuario/{idUsuario}")
     public ResponseEntity<?> porUsuario(@PathVariable Long idUsuario, Authentication authentication) {
-        if (authentication == null || !(authentication.getPrincipal() instanceof UsuarioPrincipal principal)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(Map.of("mensaje", "No tienes permiso"));
-        }
-        String rol = principal.getRol() != null ? principal.getRol().toUpperCase() : "CLIENTE";
-        if (!"ADMIN".equals(rol) && !"EMPLEADO".equals(rol) && !principal.getIdUsuario().equals(idUsuario)) {
+        if (!AutorizacionHelper.esAdminODueno(idUsuario, authentication)
+                && !AutorizacionHelper.esEmpleado(authentication)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("mensaje", "No tienes permiso"));
         }
@@ -49,12 +45,7 @@ public class PedidoController {
 
     @PostMapping
     public ResponseEntity<?> crear(@Valid @RequestBody PedidoRequest request, Authentication authentication) {
-        if (authentication == null || !(authentication.getPrincipal() instanceof UsuarioPrincipal principal)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(Map.of("mensaje", "No tienes permiso"));
-        }
-
-        if (request == null || request.usuarioId() == null || !request.usuarioId().equals(principal.getIdUsuario())) {
+        if (request == null || !AutorizacionHelper.esMismoUsuario(request.usuarioId(), authentication)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("mensaje", "No tienes permiso"));
         }

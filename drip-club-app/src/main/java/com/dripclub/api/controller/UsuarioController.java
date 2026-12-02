@@ -10,7 +10,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import com.dripclub.api.model.Usuario;
-import com.dripclub.api.security.UsuarioPrincipal;
+import com.dripclub.api.util.AutorizacionHelper;
 import com.dripclub.api.service.UsuarioService;
 
 import jakarta.validation.Valid;
@@ -31,7 +31,7 @@ public class UsuarioController {
 
     @GetMapping("/{id}")
     public ResponseEntity<?> buscarPorId(@PathVariable Long id, Authentication authentication) {
-        if (noAutorizadoParaUsuario(id, authentication)) {
+        if (!AutorizacionHelper.esAdminODueno(id, authentication)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("mensaje", "No tienes permiso"));
         }
@@ -62,7 +62,7 @@ public class UsuarioController {
     public ResponseEntity<?> actualizar(@PathVariable Long id,
                                         @RequestBody Usuario datos,
                                         Authentication authentication) {
-        if (noAutorizadoParaUsuario(id, authentication)) {
+        if (!AutorizacionHelper.esAdminODueno(id, authentication)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("mensaje", "No tienes permiso"));
         }
@@ -79,7 +79,6 @@ public class UsuarioController {
         existente.setCorreo(datos.getCorreo().trim().toLowerCase());
         existente.setTelefono(datos.getTelefono());
 
-       
         if (datos.getContrasena() != null && !datos.getContrasena().isBlank()) {
             existente.setContrasena(passwordEncoder.encode(datos.getContrasena()));
         }
@@ -110,14 +109,4 @@ public class UsuarioController {
         return ResponseEntity.noContent().build();
     }
 
-    private boolean noAutorizadoParaUsuario(Long targetId, Authentication authentication) {
-        if (authentication != null && authentication.getPrincipal() instanceof UsuarioPrincipal principal) {
-            String rol = principal.getRol() != null ? principal.getRol().toUpperCase() : "CLIENTE";
-            if ("ADMIN".equals(rol)) {
-                return false;
-            }
-            return !principal.getIdUsuario().equals(targetId);
-        }
-        return true;
-    }
 }

@@ -8,7 +8,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import com.dripclub.api.model.Direccion;
-import com.dripclub.api.security.UsuarioPrincipal;
+import com.dripclub.api.util.AutorizacionHelper;
 import com.dripclub.api.service.DireccionService;
 
 import jakarta.validation.Valid;
@@ -23,7 +23,7 @@ public class DireccionController {
 
     @GetMapping
     public ResponseEntity<?> listar(Authentication authentication) {
-        if (!esAdmin(authentication)) {
+        if (!AutorizacionHelper.esAdmin(authentication)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("mensaje", "No tienes permiso"));
         }
@@ -32,7 +32,7 @@ public class DireccionController {
 
     @GetMapping("/usuario/{idUsuario}")
     public ResponseEntity<?> listarPorUsuario(@PathVariable Long idUsuario, Authentication authentication) {
-        if (!esAdmin(authentication) && !esMismoUsuario(idUsuario, authentication)) {
+        if (!AutorizacionHelper.esAdminODueno(idUsuario, authentication)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("mensaje", "No tienes permiso"));
         }
@@ -45,7 +45,7 @@ public class DireccionController {
         if (direccion == null) {
             return ResponseEntity.notFound().build();
         }
-        if (!esAdmin(authentication) && !perteneceAUsuario(direccion, authentication)) {
+        if (!AutorizacionHelper.esAdmin(authentication) && !perteneceAUsuario(direccion, authentication)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("mensaje", "No tienes permiso"));
         }
@@ -58,7 +58,7 @@ public class DireccionController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("mensaje", "No tienes permiso"));
         }
-        if (!esAdmin(authentication) && !esMismoUsuario(direccion.getUsuario().getIdUsuario(), authentication)) {
+        if (!AutorizacionHelper.esAdminODueno(direccion.getUsuario().getIdUsuario(), authentication)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("mensaje", "No tienes permiso"));
         }
@@ -75,12 +75,13 @@ public class DireccionController {
         if (existente == null) {
             return ResponseEntity.notFound().build();
         }
-        if (!esAdmin(authentication) && !perteneceAUsuario(existente, authentication)) {
+        if (!AutorizacionHelper.esAdmin(authentication) && !perteneceAUsuario(existente, authentication)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("mensaje", "No tienes permiso"));
         }
 
         direccion.setIdDireccion(id);
+
         direccion.setUsuario(existente.getUsuario());
 
         Direccion actualizada = direccionService.guardar(direccion);
@@ -93,7 +94,7 @@ public class DireccionController {
         if (existente == null) {
             return ResponseEntity.notFound().build();
         }
-        if (!esAdmin(authentication) && !perteneceAUsuario(existente, authentication)) {
+        if (!AutorizacionHelper.esAdmin(authentication) && !perteneceAUsuario(existente, authentication)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("mensaje", "No tienes permiso"));
         }
@@ -101,24 +102,8 @@ public class DireccionController {
         return ResponseEntity.noContent().build();
     }
 
-    private boolean esAdmin(Authentication authentication) {
-        if (authentication != null && authentication.getPrincipal() instanceof UsuarioPrincipal principal) {
-            return "ADMIN".equalsIgnoreCase(principal.getRol());
-        }
-        return false;
-    }
-
-    private boolean esMismoUsuario(Long idUsuario, Authentication authentication) {
-        if (authentication != null && authentication.getPrincipal() instanceof UsuarioPrincipal principal) {
-            return principal.getIdUsuario().equals(idUsuario);
-        }
-        return false;
-    }
-
     private boolean perteneceAUsuario(Direccion direccion, Authentication authentication) {
-        if (direccion.getUsuario() != null && direccion.getUsuario().getIdUsuario() != null) {
-            return esMismoUsuario(direccion.getUsuario().getIdUsuario(), authentication);
-        }
-        return false;
+        return direccion.getUsuario() != null
+                && AutorizacionHelper.esMismoUsuario(direccion.getUsuario().getIdUsuario(), authentication);
     }
 }

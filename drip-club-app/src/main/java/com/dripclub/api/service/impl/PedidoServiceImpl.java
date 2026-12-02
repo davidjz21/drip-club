@@ -108,6 +108,7 @@ public class PedidoServiceImpl implements PedidoService {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Estado no permitido");
 		if ("CANCELADO".equals(pedido.getEstado()) || "ENTREGADO".equals(pedido.getEstado()))
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "El pedido ya esta cerrado");
+
 		if ("CANCELADO".equals(estado))
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cancelacion pendiente de implementar devolucion de stock");
 		pedido.setEstado(estado);
@@ -119,8 +120,22 @@ public class PedidoServiceImpl implements PedidoService {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Campo invalido: " + campo);
 	}
 
+	private record Linea(Producto producto, int cantidad, BigDecimal precio) {}
+
 	@Override @Transactional
 	public Pedido crearPedido(PedidoRequest r) {
+		validarSolicitud(r);
+		Usuario usuario = obtenerUsuarioActivo(r.usuarioId());
+		validarDireccion(r, usuario);
+		Map<Long, Integer> cantidades = agruparProductos(r.detalles());
+		List<Linea> lineas = procesarProductos(cantidades);
+		BigDecimal total = calcularTotal(lineas);
+		Pedido pedido = pedidos.save(construirPedido(r, usuario, total));
+		guardarDetalles(pedido, lineas);
+		return pedido;
+	}
+
+	private void validarSolicitud(PedidoRequest r) {
 		if (r == null || r.usuarioId() == null || r.detalles() == null || r.detalles().isEmpty())
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Usuario y productos son obligatorios");
 		requerido(r.metodoPago(), "metodoPago", 20);
@@ -138,9 +153,16 @@ public class PedidoServiceImpl implements PedidoService {
 		if (r.entregaReferencia() != null && r.entregaReferencia().length() > 200)
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Referencia demasiado larga");
 
-		Usuario usuario = usuarios.findById(r.usuarioId()).orElseThrow(() ->
+	}
+
+	private Usuario obtenerUsuarioActivo(Long id) {
+		Usuario usuario = usuarios.findById(id).orElseThrow(() ->
 				new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
 		if (!usuario.isActivo()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Usuario inactivo");
+		return usuario;
+	}
+
+	private void validarDireccion(PedidoRequest r, Usuario usuario) {
 		if (r.direccionId() != null) {
 			Direccion direccion = direcciones.findById(r.direccionId()).orElseThrow(() ->
 					new ResponseStatusException(HttpStatus.NOT_FOUND, "Direccion no encontrada"));
@@ -148,8 +170,11 @@ public class PedidoServiceImpl implements PedidoService {
 				throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La direccion no pertenece al usuario");
 		}
 
+	}
+
+	private Map<Long, Integer> agruparProductos(List<DetallePedidoRequest> items) {
 		Map<Long, Integer> cantidades = new TreeMap<>();
-		for (DetallePedidoRequest d : r.detalles()) {
+		for (DetallePedidoRequest d : items) {
 			if (d == null || d.productoId() == null || d.cantidad() == null || d.cantidad() <= 0)
 				throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Producto o cantidad invalidos");
 			int acumulada;
@@ -161,9 +186,11 @@ public class PedidoServiceImpl implements PedidoService {
 			}
 			cantidades.put(d.productoId(), acumulada);
 		}
-		record Linea(Producto producto, int cantidad, BigDecimal precio) {}
+		return cantidades;
+	}
+
+	private List<Linea> procesarProductos(Map<Long, Integer> cantidades) {
 		List<Linea> lineas = new ArrayList<>();
-		BigDecimal total = BigDecimal.ZERO;
 		for (var entry : cantidades.entrySet()) {
 			Producto p = productos.buscarParaCompra(entry.getKey()).orElseThrow(() ->
 					new ResponseStatusException(HttpStatus.NOT_FOUND, "Producto no encontrado: " + entry.getKey()));
@@ -172,12 +199,23 @@ public class PedidoServiceImpl implements PedidoService {
 			BigDecimal precio = p.getPrecioOferta() != null ? p.getPrecioOferta() : p.getPrecio();
 			if (precio == null || precio.signum() <= 0)
 				throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Precio invalido");
-			total = total.add(precio.multiply(BigDecimal.valueOf(entry.getValue())));
 			p.setStock(p.getStock() - entry.getValue());
 			lineas.add(new Linea(p, entry.getValue(), precio));
 		}
+		return lineas;
+	}
+
+	private BigDecimal calcularTotal(List<Linea> lineas) {
+		BigDecimal total = BigDecimal.ZERO;
+		for (Linea linea : lineas) {
+			total = total.add(linea.precio().multiply(BigDecimal.valueOf(linea.cantidad())));
+		}
 		if (total.precision() - total.scale() > 8)
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Total excede el maximo permitido");
+		return total;
+	}
+
+	private Pedido construirPedido(PedidoRequest r, Usuario usuario, BigDecimal total) {
 		Pedido pedido = new Pedido();
 		pedido.setUsuario(usuario); pedido.setTotal(total); pedido.setEstado("PENDIENTE");
 		pedido.setMetodoPago(r.metodoPago());
@@ -186,13 +224,16 @@ public class PedidoServiceImpl implements PedidoService {
 		pedido.setClienteTipoDocumento(r.clienteTipoDocumento()); pedido.setClienteNumeroDocumento(r.clienteNumeroDocumento());
 		pedido.setEntregaDepartamento(r.entregaDepartamento()); pedido.setEntregaCiudad(r.entregaCiudad());
 		pedido.setEntregaDireccion(r.entregaDireccion()); pedido.setEntregaReferencia(r.entregaReferencia());
-		pedido = pedidos.save(pedido);
+		return pedido;
+	}
+
+	private void guardarDetalles(Pedido pedido, List<Linea> lineas) {
 		for (Linea linea : lineas) {
 			DetallePedido d = new DetallePedido();
 			d.setPedido(pedido); d.setProducto(linea.producto());
 			d.setCantidad(linea.cantidad()); d.setPrecioUnitario(linea.precio());
 			detalles.save(d);
 		}
-		return pedido;
+
 	}
 }
