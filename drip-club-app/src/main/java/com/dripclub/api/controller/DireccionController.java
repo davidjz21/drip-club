@@ -81,7 +81,6 @@ public class DireccionController {
         }
 
         direccion.setIdDireccion(id);
-        // Garantiza que el dueño nunca cambie, ignorando lo que venga en el cuerpo
         direccion.setUsuario(existente.getUsuario());
 
         Direccion actualizada = direccionService.guardar(direccion);

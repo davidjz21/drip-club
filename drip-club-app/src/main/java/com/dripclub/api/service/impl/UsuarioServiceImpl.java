@@ -40,7 +40,7 @@ public class UsuarioServiceImpl implements UsuarioService {
     public void eliminar(Long id) {
         Usuario usuario = usuarioRepo.findById(id).orElse(null);
         if (usuario != null) {
-            usuario.setActivo(false); // Eliminacion logica
+            usuario.setActivo(false); 
             usuarioRepo.save(usuario);
         }
     }

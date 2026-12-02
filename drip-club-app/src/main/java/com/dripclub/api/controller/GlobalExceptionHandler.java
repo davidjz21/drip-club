@@ -30,7 +30,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errores);
     }
 
-    /** Validaciones de Bean Validation disparadas por JPA al persistir (no por @Valid). */
+   
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<Map<String, String>> manejarRestricciones(ConstraintViolationException ex) {
         Map<String, String> errores = new HashMap<>();

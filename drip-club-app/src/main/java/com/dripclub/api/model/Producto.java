@@ -55,7 +55,6 @@ public class Producto {
     @Column(name = "activo", nullable = false)
     private boolean activo = true;
 
-    // La categoria se obtiene via subcategoria.categoria
     @NotNull(message = "Debe seleccionar una subcategoría")
     @ManyToOne(optional = false)
     @JoinColumn(name = "id_subcategoria", nullable = false)

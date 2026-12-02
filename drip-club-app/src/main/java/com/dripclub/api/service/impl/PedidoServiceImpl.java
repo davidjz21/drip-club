@@ -100,7 +100,6 @@ public class PedidoServiceImpl implements PedidoService {
 		);
 	}
 
-	// ── Metodos existentes (sin cambios) ────────────────────────────────────
 
 	@Override @Transactional
 	public Pedido cambiarEstado(Long id, String estado) {
@@ -109,7 +108,6 @@ public class PedidoServiceImpl implements PedidoService {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Estado no permitido");
 		if ("CANCELADO".equals(pedido.getEstado()) || "ENTREGADO".equals(pedido.getEstado()))
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "El pedido ya esta cerrado");
-		// Cancelar requiere politica de devolucion de inventario; no se habilita aqui.
 		if ("CANCELADO".equals(estado))
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cancelacion pendiente de implementar devolucion de stock");
 		pedido.setEstado(estado);
@@ -150,7 +148,6 @@ public class PedidoServiceImpl implements PedidoService {
 				throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La direccion no pertenece al usuario");
 		}
 
-		// Agrupar duplicados y bloquear productos en orden fijo para reducir deadlocks.
 		Map<Long, Integer> cantidades = new TreeMap<>();
 		for (DetallePedidoRequest d : r.detalles()) {
 			if (d == null || d.productoId() == null || d.cantidad() == null || d.cantidad() <= 0)
@@ -196,7 +193,6 @@ public class PedidoServiceImpl implements PedidoService {
 			d.setCantidad(linea.cantidad()); d.setPrecioUnitario(linea.precio());
 			detalles.save(d);
 		}
-		// Cambios de stock se guardan en la misma transaccion.
 		return pedido;
 	}
 }

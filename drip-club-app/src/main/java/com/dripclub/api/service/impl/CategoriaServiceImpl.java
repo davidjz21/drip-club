@@ -32,7 +32,7 @@ public class CategoriaServiceImpl implements CategoriaService {
     public void eliminar(Long id) {
         Categoria categoria = categoriaRepo.findById(id).orElse(null);
         if (categoria != null) {
-            categoria.setActivo(false); // Eliminación lógica
+            categoria.setActivo(false); 
             categoriaRepo.save(categoria);
         }
     }
