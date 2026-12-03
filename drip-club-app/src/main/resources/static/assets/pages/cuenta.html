@@ -281,7 +281,7 @@
                 return;
             }
 
-            // Obtener datos del usuario desde el backend                        
+            
             let usuario = usuarioStorage;
             try {
                 const resp = await fetch(`/api/usuarios/${usuarioStorage.idUsuario}`);
@@ -296,7 +296,7 @@
                 console.warn('Usando datos en caché por error de conexión');
             }
 
-            // Control de pestañas del menu lateral                                                                  
+            
             const botonesMenu = document.querySelectorAll('#menuCuenta [data-panel]');
             botonesMenu.forEach(function (boton) {
                 boton.addEventListener('click', function () {
@@ -309,7 +309,7 @@
 
             document.getElementById('btnCerrarSesion').addEventListener('click', cerrarSesion);
 
-            // Formulario de Perfil                                 
+            
             const inpNombre = document.getElementById('perfilNombre');
             const inpCorreo = document.getElementById('perfilCorreo');
             const inpTelefono = document.getElementById('perfilTelefono');
@@ -352,7 +352,7 @@
                 }
             });
 
-            // Listar, Agregar y Eliminar mediante la API                                               
+            
             const formDireccion = document.getElementById('formDireccion');
             const inpDireccion = document.getElementById('nuevaDireccion');
             const listaDirecciones = document.getElementById('listaDirecciones');
@@ -400,7 +400,7 @@
                 }
             }
 
-            // Agregar nueva direccion                                                      
+            
             formDireccion.addEventListener('submit', async function (e) {
                 e.preventDefault();
                 const direccionTexto = inpDireccion.value.trim();
@@ -427,7 +427,7 @@
                 }
             });
 
-            // Carga inicial de direcciones al abrir pagina
+            
             cargarDirecciones();
         })();
     </script>

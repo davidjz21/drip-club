@@ -1,17 +1,14 @@
-﻿/**
- * Función para navegar desde el carrusel directamente a una categoría específica
- * @param {string} categoriaId - 'hombres', 'mujeres' o 'infantil'
- */
+﻿
 function irACategoria(categoriaId) {
-  // 1. Buscar el botón de la categoría principal y simular un clic de Bootstrap
+  
   const botonCategoria = document.querySelector(`button[data-bs-target="#${categoriaId}"]`);
   if (botonCategoria) {
     const tabBootstrap = new bootstrap.Tab(botonCategoria);
     tabBootstrap.show();
   }
 
-  // 2. Activar la primera subcategoría disponible de esa categoría.
-  // Los botones se generan dinámicamente según lo que devuelve la API.
+  
+  
   const panelCategoria = document.getElementById(categoriaId);
   const subcategoriaBoton = panelCategoria
     ? panelCategoria.querySelector('[data-bs-toggle="pill"][data-bs-target]')
@@ -21,24 +18,21 @@ function irACategoria(categoriaId) {
     bootstrap.Tab.getOrCreateInstance(subcategoriaBoton).show();
   }
 
-  // 3. Desplazamiento suave hacia el catálogo
+  
   const seccionCatalogo = document.getElementById('catalogo');
   if (seccionCatalogo) {
     seccionCatalogo.scrollIntoView({ behavior: 'smooth' });
   }
 }
 
-/**
- * Temporizador de cuenta regresiva en vivo para el banner promocional
- * y eventos de scroll solo para los botones de categorías principales
- */
+
 document.addEventListener('DOMContentLoaded', () => {
-  // Conectar SOLO los 4 botones de categorías principales (debajo del carrusel)
+  
   const botonesCategoriasPrincipales = document.querySelectorAll('#categorias button[data-bs-toggle="pill"]');
   botonesCategoriasPrincipales.forEach(boton => {
     boton.addEventListener('click', () => {
       const targetId = boton.getAttribute('data-bs-target');
-      // Garantizar que ningún otro tab-pane principal quede visible al mismo tiempo
+      
       document.querySelectorAll('.tab-pane#hombres, .tab-pane#mujeres, .tab-pane#infantil, .tab-pane#accesorios').forEach(pane => {
         if (`#${pane.id}` !== targetId) {
           pane.classList.remove('show', 'active');
@@ -51,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   });
-  // Fecha límite: 3 días a partir de hoy (para que siempre tenga tiempo)
+  
   const fechaLimite = new Date();
   fechaLimite.setDate(fechaLimite.getDate() + 3);
 
@@ -79,14 +73,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Ejecutar inmediatamente y luego cada 1 segundo
+  
   actualizarCuentaRegresiva();
   setInterval(actualizarCuentaRegresiva, 1000);
 });
 
 
 
-// SECCIÓN DE OFERTAS
+
 const navOfertas = document.getElementById('navOfertas');
 const seccionOfertas = document.getElementById('ofertas');
 const productosOfertas = document.getElementById('productosOfertas');
@@ -94,39 +88,39 @@ const productosOfertas = document.getElementById('productosOfertas');
 if (navOfertas && productosOfertas && seccionOfertas) {
   navOfertas.addEventListener('click', function () {
 
-    // Limpiar las ofertas antes de volver a generarlas
+    
     productosOfertas.innerHTML = '';
 
-    // Buscar todos los productos marcados como oferta
+    
     const productosConOferta =
       document.querySelectorAll('[data-oferta="true"]');
 
     productosConOferta.forEach(producto => {
 
-      // Crear una copia del producto
+      
       const copia = producto.cloneNode(true);
 
-      // Buscar el precio original
+      
       const precioElemento =
         copia.querySelector('.fw-bold.mb-3');
 
       if (!precioElemento) return;
 
-      // Convertir "S/ 159.90" en el número 159.90
+      
       const precioNormal = parseFloat(
         precioElemento.textContent.replace('S/', '').trim()
       );
 
-      // Obtener el precio de oferta
+      
       const precioOferta =
         parseFloat(producto.dataset.precioOferta);
 
-      // Calcular porcentaje de descuento
+      
       const descuento = Math.round(
         ((precioNormal - precioOferta) / precioNormal) * 100
       );
 
-      // Mostrar precio anterior + precio nuevo + porcentaje
+      
       precioElemento.innerHTML = `
         <span class="text-muted text-decoration-line-through me-2">
           S/ ${precioNormal.toFixed(2)}
@@ -141,14 +135,14 @@ if (navOfertas && productosOfertas && seccionOfertas) {
         </span>
       `;
 
-      // Colocar la copia dentro de Ofertas
+      
       productosOfertas.appendChild(copia);
     });
 
-    // Mostrar la seccion Ofertas
+    
     seccionOfertas.classList.remove('d-none');
 
-    // Bajar automaticamente hacia Ofertas
+    
     seccionOfertas.scrollIntoView({
       behavior: 'smooth'
     });
@@ -157,7 +151,7 @@ if (navOfertas && productosOfertas && seccionOfertas) {
 }
 
 
-// SIMULACION DEL CARRITO DE COMPRAS JS
+
 
 function cargarCarritoStorage() {
   try {
@@ -172,16 +166,14 @@ function guardarCarritoStorage(datos) {
   try {
     localStorage.setItem('drip_carrito', JSON.stringify(datos));
   } catch (err) {
-    // Si localStorage no esta habilitado, continua en memoria
+    
   }
 }
 
-// Estado del carrito en memoria y sincronizado con localStorage
+
 let carrito = cargarCarritoStorage();
 
-/**
- * Abre el panel lateral del carrito de forma segura
- */
+
 function abrirOffcanvasCarrito() {
   const offcanvasEl = document.getElementById('offcanvasCarrito');
   if (offcanvasEl) {
@@ -190,14 +182,9 @@ function abrirOffcanvasCarrito() {
   }
 }
 
-/**
- * Extrae de forma segura el precio numerico de una tarjeta de producto
- * considerando tanto productos normales como en oferta
- * @param {HTMLElement} cardElement 
- * @returns {number}
- */
+
 function obtenerPrecioProducto(cardElement) {
-  // 1. Si tiene precio en oferta destacado (.text-danger)
+  
   const spanOferta = cardElement.querySelector('.text-danger');
   if (spanOferta) {
     const texto = spanOferta.textContent.replace('S/', '').trim();
@@ -205,14 +192,14 @@ function obtenerPrecioProducto(cardElement) {
     if (!isNaN(num)) return num;
   }
 
-  // 2. Si el contenedor padre tiene data-precio-oferta dentro de ofertas
+  
   const contenedorProducto = cardElement.closest('.producto');
   if (contenedorProducto && cardElement.closest('#ofertas') && contenedorProducto.dataset.precioOferta) {
     const num = parseFloat(contenedorProducto.dataset.precioOferta);
     if (!isNaN(num)) return num;
   }
 
-  // 3. Precio regular dentro de .fw-bold
+  
   const elementoPrecio = cardElement.querySelector('.fw-bold');
   if (elementoPrecio) {
     const match = elementoPrecio.textContent.match(/[\d]+(\.[\d]+)?/);
@@ -222,20 +209,13 @@ function obtenerPrecioProducto(cardElement) {
   return 0.0;
 }
 
-/**
- * Guarda el carrito actual en storage y refresca la interfaz
- */
+
 function guardarYActualizarCarrito() {
   guardarCarritoStorage(carrito);
   renderizarCarritoUI();
 }
 
-/**
- * Ajusta la ruta relativa de las imágenes según si estamos en la raíz (index.html)
- * o dentro de la subcarpeta assets/pages/
- * @param {string} ruta 
- * @returns {string}
- */
+
 function resolverRutaImagen(ruta) {
   if (!ruta) return '';
   if (ruta.startsWith('http') || ruta.startsWith('//') || ruta.startsWith('data:')) {
@@ -263,9 +243,7 @@ function resolverRutaImagen(ruta) {
   }
 }
 
-/**
- * Renderiza el estado visual del carrito (items, subtotal y total)
- */
+
 function renderizarCarritoUI() {
   const contenedorItems = document.getElementById('contenedorItemsCarrito');
   const resumenCarrito = document.getElementById('resumenCarrito');
@@ -277,7 +255,7 @@ function renderizarCarritoUI() {
   const enPaginas = window.location.pathname.includes('/assets/pages/') || window.location.href.includes('/assets/pages/');
   const enlaceCatalogo = enPaginas ? '../../index.html#catalogo' : '#catalogo';
 
-  // Estado: Carrito vacío
+  
   if (carrito.length === 0) {
     contenedorItems.innerHTML = `
       <div class="text-center py-5 my-auto">
@@ -291,7 +269,7 @@ function renderizarCarritoUI() {
     return;
   }
 
-  // Estado: Carrito con productos
+  
   if (resumenCarrito) resumenCarrito.classList.remove('d-none');
 
   let htmlItems = '';
@@ -328,9 +306,9 @@ function renderizarCarritoUI() {
   if (cartTotal) cartTotal.textContent = `S/ ${totalPagar.toFixed(2)}`;
 }
 
-// Delegación global de eventos para interactuar con el carrito
+
 document.addEventListener('click', (e) => {
-  // Abrir carrito desde el botón del navbar (funciona con o sin productos agregados)
+  
   const btnNavbar = e.target.closest('#btnAbrirCarrito');
   if (btnNavbar) {
     e.preventDefault();
@@ -338,7 +316,7 @@ document.addEventListener('click', (e) => {
     return;
   }
 
-  // 1. Clic en Agregar al carrito en cualquier producto
+  
   const botonAgregar = e.target.closest('.btn-agregar-carrito');
   if (botonAgregar) {
     e.preventDefault();
@@ -375,12 +353,12 @@ document.addEventListener('click', (e) => {
 
     guardarYActualizarCarrito();
 
-    // Abrir panel lateral para mostrar los productos acumulados
+    
     abrirOffcanvasCarrito();
     return;
   }
 
-  // 2. Incrementar cantidad (+)
+  
   const btnAumentar = e.target.closest('.btn-aumentar');
   if (btnAumentar) {
     const id = btnAumentar.dataset.id;
@@ -392,7 +370,7 @@ document.addEventListener('click', (e) => {
     return;
   }
 
-  // 3. Disminuir cantidad (-)
+  
   const btnDisminuir = e.target.closest('.btn-disminuir');
   if (btnDisminuir) {
     const id = btnDisminuir.dataset.id;
@@ -408,7 +386,7 @@ document.addEventListener('click', (e) => {
     return;
   }
 
-  // 4. Eliminar producto del carrito (X)
+  
   const btnEliminar = e.target.closest('.btn-eliminar-item');
   if (btnEliminar) {
     const id = btnEliminar.dataset.id;
@@ -417,7 +395,7 @@ document.addEventListener('click', (e) => {
     return;
   }
 
-  // 5. Vaciar carrito
+  
   const btnVaciar = e.target.closest('#btnVaciarCarrito');
   if (btnVaciar) {
     carrito = [];
@@ -425,7 +403,7 @@ document.addEventListener('click', (e) => {
     return;
   }
 
-  // 6. Finalizar Compra: Redirigir a la página de facturación y pago
+  
   const btnFinalizar = e.target.closest('#btnFinalizarCompra');
   if (btnFinalizar) {
     if (carrito.length === 0) {
@@ -439,18 +417,18 @@ document.addEventListener('click', (e) => {
       if (bsOffcanvas) bsOffcanvas.hide();
     }
 
-    // Detectar ubicacion actual para la ruta de facturacion.html
+    
     const enPaginas = window.location.pathname.includes('/assets/pages/') || window.location.href.includes('/assets/pages/');
     window.location.href = enPaginas ? 'facturacion.html' : 'assets/pages/facturacion.html';
     return;
   }
 });
 
-// Renderizar UI inicial al cargar el documento
+
 document.addEventListener('DOMContentLoaded', () => {
   renderizarCarritoUI();
 
-  // Asegurar apertura directa desde el botón del navbar
+  
   const btnAbrirCarrito = document.getElementById('btnAbrirCarrito');
   if (btnAbrirCarrito) {
     btnAbrirCarrito.addEventListener('click', (e) => {
@@ -460,10 +438,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-/* ==========================================================
-   CATÁLOGO DINÁMICO: productos y filtros desde Spring Boot
-   Endpoint: GET /api/productos
-   ========================================================== */
+
 
 function normalizarTextoCatalogo(valor) {
   return String(valor || '')
@@ -496,11 +471,11 @@ function obtenerIdCategoriaCatalogo(nombre) {
 
 function obtenerProductosCatalogo(productos) {
   return productos.filter(producto => {
-    // El producto debe estar activo
+    
     const prodActivo = producto.activo === undefined || producto.activo === null || producto.activo === true;
-    // La subcategoría debe estar activa (si tiene asignada una)
+    
     const subcatActiva = !producto.subcategoria || producto.subcategoria.activo === undefined || producto.subcategoria.activo === null || producto.subcategoria.activo === true;
-    // La categoría principal debe estar activa (si tiene asignada una)
+    
     const catActiva = !producto.subcategoria?.categoria || producto.subcategoria.categoria.activo === undefined || producto.subcategoria.categoria.activo === null || producto.subcategoria.categoria.activo === true;
 
     return prodActivo && subcatActiva && catActiva;
@@ -655,8 +630,8 @@ function renderizarCatalogoDesdeAPI(productos) {
 
   contenedor.innerHTML = html;
 
-  // Si la base de datos no contiene alguna de las cuatro categorías principales,
-  // su botón del menú se oculta para evitar una pestaña vacía.
+  
+  
   document.querySelectorAll('#categorias [data-bs-target]').forEach(boton => {
     const id = boton.getAttribute('data-bs-target').replace('#', '');
     boton.classList.toggle('d-none', !agrupados.has(id));

@@ -1,20 +1,9 @@
-﻿/* ==========================================================================
-   DRIP CLUB - PANEL DE ADMINISTRACION (SPA)
-   JavaScript nativo (fetch + async/await). Sin dependencias salvo Bootstrap.
-
-   Endpoints consumidos (rutas relativas al mismo origen de Spring Boot):
-     /api/productos - /api/categorias - /api/subcategorias - /api/usuarios
-
-   Nota: en el backend DELETE realiza una ELIMINACION LOGICA (activo = false),
-   por eso las tablas siguen mostrando los registros con estado "Inactivo".
-   ========================================================================== */
+﻿
 'use strict';
 
 (() => {
 
-  /* ------------------------------------------------------------------------
-     1. CONFIGURACION Y ESTADO
-     ------------------------------------------------------------------------ */
+  
   const API = {
     productos: '/api/productos',
     categorias: '/api/categorias',
@@ -23,7 +12,7 @@
     pedidos: '/api/pedidos'
   };
 
-  const K_USUARIO = 'dripclub_usuario'; // misma clave que usa la tienda (cuenta.html)
+  const K_USUARIO = 'dripclub_usuario'; 
 
   const state = {
     vista: 'productos',
@@ -31,7 +20,7 @@
     cargado: { productos: false, categorias: false, subcategorias: false, usuarios: false, pedidos: false }
   };
 
-  // Configuracion de cada modulo: titulo del header, tbody, n de columnas y render.
+  
   const MODULOS = {
     productos: { titulo: 'Productos', tbody: 'tbodyProductos', columnas: 8, render: renderProductos },
     categorias: { titulo: 'Categorias', tbody: 'tbodyCategorias', columnas: 4, render: renderCategorias },
@@ -40,7 +29,7 @@
     pedidos: { titulo: 'Pedidos', tbody: 'tbodyPedidos', columnas: 7, render: renderPedidos }
   };
 
-  // Textos para el modal de confirmacion de cada eliminacion.
+  
   const TEXTOS_ELIMINAR = {
     productos: { etiqueta: 'producto', nombre: (x) => x.nombre },
     categorias: { etiqueta: 'categoria', nombre: (x) => x.nombre },
@@ -51,9 +40,7 @@
   const $ = (selector, raiz = document) => raiz.querySelector(selector);
   const $$ = (selector, raiz = document) => Array.from(raiz.querySelectorAll(selector));
 
-  /* ------------------------------------------------------------------------
-     2. UTILIDADES
-     ------------------------------------------------------------------------ */
+  
   function escaparHTML(valor) {
     return String(valor ?? '').replace(/[&<>"']/g, (c) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -64,10 +51,7 @@
     return `S/ ${Number(valor || 0).toFixed(2)}`;
   }
 
-  /**
-   * Replica la logica de la tienda (resolverRutaImagen) pero desde /admin/.
-   * "assets/image/x.jpg" -> "../assets/image/x.jpg"
-   */
+  
   function resolverImagen(ruta) {
     if (!ruta) return '';
     if (/^(https?:)?\/\//.test(ruta) || ruta.startsWith('data:')) return ruta;
@@ -90,9 +74,7 @@
     return [...lista].sort((a, b) => (a[campoId] ?? 0) - (b[campoId] ?? 0));
   }
 
-  /* ------------------------------------------------------------------------
-     3. CAPA DE RED (fetch con manejo uniforme de errores)
-     ------------------------------------------------------------------------ */
+  
   class ApiError extends Error {
     constructor(mensaje, status = 0) {
       super(mensaje);
@@ -101,7 +83,7 @@
     }
   }
 
-  /** Convierte las respuestas de error de Spring (GlobalExceptionHandler) en texto legible. */
+  
   async function leerMensajeError(resp) {
     try {
       const cuerpo = await resp.json();
@@ -109,7 +91,7 @@
         const partes = Object.values(cuerpo).filter((v) => typeof v === 'string');
         if (partes.length) return partes.join(' - ');
       }
-    } catch (err) { /* cuerpo vacio o no JSON */ }
+    } catch (err) {  }
     if (resp.status === 404) return 'El registro ya no existe (404).';
     if (resp.status >= 500) return `Error interno del servidor (${resp.status}).`;
     return `La API respondio con estado ${resp.status}.`;
@@ -137,7 +119,7 @@
     }
   }
 
-  /** Fetch que envia texto plano (para endpoints que reciben String en el body). */
+  
   async function apiFetchPlain(url, { method = 'PUT', body = '' } = {}) {
     let resp;
     try {
@@ -160,9 +142,7 @@
     return datos;
   }
 
-  /* ------------------------------------------------------------------------
-     4. COMPONENTES UI: toasts y confirmacion
-     ------------------------------------------------------------------------ */
+  
   function mostrarToast(mensaje, tipo = 'success') {
     const contenedor = $('#toastContenedor');
     const el = document.createElement('div');
@@ -180,7 +160,7 @@
     toast.show();
   }
 
-  /** Modal de confirmacion reutilizable. Devuelve Promise<boolean>. */
+  
   function confirmar({ titulo, mensaje, textoBoton = 'Confirmar' }) {
     return new Promise((resolve) => {
       const el = $('#modalConfirmar');
@@ -203,9 +183,7 @@
     });
   }
 
-  /* ------------------------------------------------------------------------
-     5. NAVEGACION SPA (d-none + hash)
-     ------------------------------------------------------------------------ */
+  
   function activarVista(nombre) {
     const rol = obtenerRolUsuarioActual();
     if (rol === 'EMPLEADO' && nombre === 'usuarios') {
@@ -243,9 +221,7 @@
     $('#sidebarBackdrop').classList.remove('show');
   }
 
-  /* ------------------------------------------------------------------------
-     6. CARGA DE DATOS Y ESTADOS DE TABLA
-     ------------------------------------------------------------------------ */
+  
   function pintarEstadoTabla(nombre, tipo, mensaje = '') {
     const { tbody, columnas } = MODULOS[nombre];
     const filas = {
@@ -272,9 +248,7 @@
     }
   }
 
-  /* ------------------------------------------------------------------------
-     7. RENDER DE TABLAS
-     ------------------------------------------------------------------------ */
+  
   function badgeEstado(activo) {
     return activo
       ? '<span class="badge badge-activo">Activo</span>'
@@ -377,9 +351,7 @@
     }).join('');
   }
 
-  /* ------------------------------------------------------------------------
-     MODULO SUBCATEGORIAS: modal crear / editar / reactivar
-     ------------------------------------------------------------------------ */
+  
   function alertaSubcat(mensaje) {
     const el = $('#subcategoriaAlerta');
     el.textContent = mensaje || '';
@@ -391,7 +363,7 @@
     sel.disabled = true;
     sel.innerHTML = '<option value="">Cargando...</option>';
     try {
-      // Usa las categorias ya cargadas en state; si no hay, las pide
+      
       let cats = state.datos.categorias;
       if (!cats.length) cats = await apiGetLista(API.categorias);
       const activas = cats.filter((c) => c.activo || c.idCategoria === seleccionada);
@@ -545,7 +517,7 @@
     return isNaN(d) ? '-' : d.toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' });
   }
 
-  // La API ya entrega los pedidos ordenados por fecha descendente.
+  
   function renderPedidos() {
     const lista = state.datos.pedidos;
     if (!lista.length) return pintarEstadoTabla('pedidos', 'vacio');
@@ -648,13 +620,11 @@
       localStorage.removeItem('dripclub_sesion_iniciada');
       localStorage.removeItem(K_USUARIO);
       localStorage.removeItem('dripclub_token');
-    } catch (err) { /* almacenamiento no disponible */ }
+    } catch (err) {  }
     location.replace('../index.html');
   }
 
-  /* ------------------------------------------------------------------------
-     8. ELIMINACION (DELETE) GENERICA
-     ------------------------------------------------------------------------ */
+  
   const CAMPO_ID = {
     productos: 'idProducto',
     categorias: 'idCategoria',
@@ -683,19 +653,17 @@
     }
   }
 
-  /* ------------------------------------------------------------------------
-     8b. ACCIONES DE USUARIOS: rol y activo/inactivo
-     ------------------------------------------------------------------------ */
+  
   async function cambiarRolUsuario(id, nuevoRol) {
     try {
       await apiFetchPlain(`${API.usuarios}/${id}/rol`, { body: nuevoRol });
       mostrarToast(`Rol actualizado a ${nuevoRol}.`);
-      // Actualiza en memoria sin recargar toda la tabla
+      
       const u = state.datos.usuarios.find((x) => String(x.idUsuario) === String(id));
       if (u) u.rol = nuevoRol;
     } catch (err) {
       mostrarToast(`No se pudo cambiar el rol: ${err.message}`, 'danger');
-      // Restaura el select al valor guardado en memoria
+      
       renderUsuarios();
     }
   }
@@ -719,9 +687,7 @@
     }
   }
 
-  /* ------------------------------------------------------------------------
-     9. MODULO PRODUCTOS: modal de creacion / edicion
-     ------------------------------------------------------------------------ */
+  
   const form = () => $('#formProducto');
 
   function alertaProducto(mensaje) {
@@ -739,7 +705,7 @@
     img.src = src;
   }
 
-  /** Puebla el <select> consultando GET /api/subcategorias, agrupado por categoria. */
+  
   async function poblarSubcategorias(seleccionada = null) {
     const sel = $('#prodSubcategoria');
     sel.disabled = true;
@@ -749,7 +715,7 @@
       const subs = await apiGetLista(API.subcategorias);
       state.datos.subcategorias = subs;
 
-      // Solo activas, salvo la que ya tiene asignada el producto que se edita.
+      
       const visibles = subs.filter((s) => s.activo || s.idSubcategoria === seleccionada);
       const grupos = new Map();
       visibles.forEach((s) => {
@@ -854,9 +820,7 @@
     }
   }
 
-  /* ------------------------------------------------------------------------
-     10. EVENTOS
-     ------------------------------------------------------------------------ */
+  
   function obtenerRolUsuarioActual() {
     try {
       const u = JSON.parse(localStorage.getItem(K_USUARIO) || 'null');
@@ -876,7 +840,7 @@
     }
   }
   function registrarEventos() {
-    // Delegacion de eventos para las acciones de las tablas.
+    
     document.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-action]');
       if (!btn || btn.disabled) return;
@@ -894,14 +858,14 @@
       }
     });
 
-    // Delegacion de eventos para selects (cambio de rol)
+    
     document.addEventListener('change', (e) => {
       const sel = e.target.closest('[data-action="cambiar-rol"]');
       if (!sel) return;
       cambiarRolUsuario(sel.dataset.id, sel.value);
     });
 
-    // Imagen rota en miniaturas: se reemplaza por un placeholder (error no burbujea -> captura).
+    
     document.addEventListener('error', (e) => {
       const img = e.target;
       if (img.tagName === 'IMG' && img.dataset.fallback) {
@@ -927,9 +891,7 @@
     window.addEventListener('hashchange', () => activarVista(vistaDesdeHash()));
   }
 
-  /* ------------------------------------------------------------------------
-     11. ARRANQUE
-     ------------------------------------------------------------------------ */
+  
   document.addEventListener('DOMContentLoaded', async () => {
     try {
       const resp = await fetch('/api/auth/me');

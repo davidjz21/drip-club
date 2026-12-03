@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Panel de Administracion | Drip Club</title>
 
-  <!-- Guard de acceso: validacion con servidor (Spring Security /api/auth/me) -->
+  
   <script>
     document.documentElement.style.visibility = 'hidden';
     (async function () {
@@ -45,7 +45,7 @@
 
 <body>
 
-  <!-- ===================== SIDEBAR ===================== -->
+  
   <aside class="admin-sidebar" id="adminSidebar">
     <div class="sidebar-brand">
       <span class="brand-mark">DRIP<span class="text-accent">CLUB</span></span>
@@ -81,7 +81,7 @@
   </aside>
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-  <!-- ===================== CONTENIDO ===================== -->
+  
   <div class="admin-main">
 
     <header class="admin-header">
@@ -97,7 +97,7 @@
 
     <main class="admin-content">
 
-      <!-- ---------- PRODUCTOS ---------- -->
+      
       <section id="view-productos" data-module="productos">
         <div class="module-toolbar">
           <p class="text-secondary mb-0">Gestiona el catalogo que ve la tienda.</p>
@@ -126,7 +126,7 @@
         </div>
       </section>
 
-      <!-- ---------- CATEGORIAS ---------- -->
+      
       <section id="view-categorias" data-module="categorias" class="d-none">
         <div class="module-toolbar">
           <p class="text-secondary mb-0">Categorias principales de la tienda.</p>
@@ -148,7 +148,7 @@
         </div>
       </section>
 
-      <!-- ---------- SUBCATEGORIAS ---------- -->
+      
       <section id="view-subcategorias" data-module="subcategorias" class="d-none">
         <div class="module-toolbar">
           <p class="text-secondary mb-0">Subcategorias y la categoria a la que pertenecen.</p>
@@ -174,7 +174,7 @@
         </div>
       </section>
 
-      <!-- ---------- USUARIOS ---------- -->
+      
       <section id="view-usuarios" data-module="usuarios" class="d-none">
         <div class="module-toolbar">
           <p class="text-secondary mb-0">Cuentas registradas en la tienda.</p>
@@ -199,7 +199,7 @@
         </div>
       </section>
 
-      <!-- ---------- PEDIDOS ---------- -->
+      
       <section id="view-pedidos" data-module="pedidos" class="d-none">
         <div class="module-toolbar">
           <p class="text-secondary mb-0">Pedidos registrados, del mas reciente al mas antiguo.</p>
@@ -227,7 +227,7 @@
     </main>
   </div>
 
-  <!-- ===================== MODAL PRODUCTO ===================== -->
+  
   <div class="modal fade" id="modalProducto" tabindex="-1" aria-labelledby="modalProductoTitulo" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <form class="modal-content" id="formProducto" novalidate>
@@ -299,7 +299,7 @@
     </div>
   </div>
 
-  <!-- ===================== MODAL SUBCATEGORIA ===================== -->
+  
   <div class="modal fade" id="modalSubcategoria" tabindex="-1" aria-labelledby="modalSubcategoriaTitulo" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <form class="modal-content" id="formSubcategoria" novalidate>
@@ -344,7 +344,7 @@
     </div>
   </div>
 
-  <!-- ===================== MODAL DETALLE DE PEDIDO ===================== -->
+  
   <div class="modal fade" id="modalPedido" tabindex="-1" aria-labelledby="modalPedidoTitulo" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content">
@@ -357,7 +357,7 @@
     </div>
   </div>
 
-  <!-- ===================== MODAL CONFIRMACION ===================== -->
+  
   <div class="modal fade" id="modalConfirmar" tabindex="-1" aria-labelledby="confirmarTitulo" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
@@ -374,7 +374,7 @@
     </div>
   </div>
 
-  <!-- ===================== TOASTS ===================== -->
+  
   <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContenedor"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

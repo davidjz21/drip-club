@@ -13,7 +13,7 @@
 
 <body class="bg-light">
 
-    <!-- ===== NAVBAR ===== -->
+    
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
         <div class="container">
             <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="../../index.html">
@@ -58,7 +58,7 @@
         </div>
     </nav>
 
-    <!-- ===== HEADER DEL CHECKOUT ===== -->
+    
     <header class="py-4 bg-white border-bottom">
         <div class="container">
             <nav aria-label="breadcrumb">
@@ -74,12 +74,12 @@
         </div>
     </header>
 
-    <!-- ===== CONTENIDO PRINCIPAL ===== -->
+    
     <main class="container py-5">
         <form id="formFacturacion" class="needs-validation" novalidate>
             <div class="row g-5">
 
-                <!-- COLUMNA IZQUIERDA: FORMULARIOS -->
+                
                 <div class="col-lg-7">
                     <div class="card border-0 shadow-sm p-4 rounded-3 mb-4 bg-white">
                         <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
@@ -134,7 +134,7 @@
                         </div>
                     </div>
 
-                    <!-- SECCIÓN 2: DIRECCIÓN DE ENVÍO -->
+                    
                     <div class="card border-0 shadow-sm p-4 rounded-3 mb-4 bg-white">
                         <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
                             <span class="badge bg-dark rounded-circle text-white p-2"
@@ -183,7 +183,7 @@
                         </div>
                     </div>
 
-                    <!-- METODO DE PAGO -->
+                    
                     <div class="card border-0 shadow-sm p-4 rounded-3 mb-4 bg-white">
                         <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
                             <span class="badge bg-dark rounded-circle text-white p-2"
@@ -295,17 +295,17 @@
 
                 </div>
 
-                <!-- RESUMEN DEL PEDIDO -->
+                
                 <div class="col-lg-5">
                     <div class="card border-0 shadow-sm p-4 rounded-3 bg-white" style="position: sticky; top: 90px; z-index: 1;">
                         <h5 class="fw-bold mb-3 border-bottom pb-2">Resumen de Compra</h5>
 
-                        <!-- Contenedor dinámico de items en checkout -->
+                        
                         <div id="listaItemsCheckout" class="overflow-y-auto mb-3 pe-1" style="max-height: 320px;">
-                            <!-- Renderizado desde script -->
+                            
                         </div>
 
-                        <!-- Cálculos -->
+                        
                         <div class="border-top pt-3">
                             <div class="d-flex justify-content-between text-muted mb-2">
                                 <span>Subtotal</span>
@@ -337,7 +337,7 @@
         </form>
     </main>
 
-    <!-- ===== CARRITO DE COMPRAS ===== -->
+    
     <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasCarrito" aria-labelledby="offcanvasCarritoLabel">
         <div class="offcanvas-header border-bottom">
             <h5 class="offcanvas-title fw-bold m-0" id="offcanvasCarritoLabel">
@@ -375,7 +375,7 @@
         </div>
     </div>
 
-    <!-- ===== COMPRA EXITOSA ===== -->
+    
     <div class="modal fade" id="modalCompraExitosa" tabindex="-1" aria-labelledby="modalCompraExitosaLabel"
         aria-hidden="true" data-bs-backdrop="static">
         <div class="modal-dialog modal-dialog-centered">
@@ -399,7 +399,7 @@
         </div>
     </div>
 
-    <!-- ===== FOOTER ===== -->
+    
     <footer class="bg-dark text-white py-4 mt-auto">
         <div class="container d-flex justify-content-between align-items-center flex-wrap gap-3">
             <p class="mb-0">&copy; 2026 Drip Club. Todos los derechos reservados.</p>
@@ -436,7 +436,7 @@
             const formFacturacion = document.getElementById('formFacturacion');
             const breadcrumbCarrito = document.getElementById('breadcrumbCarrito');
 
-            // Abrir el carrito si hacen clic en el breadcrumb
+            
             if (breadcrumbCarrito) {
                 breadcrumbCarrito.addEventListener('click', (e) => {
                     e.preventDefault();
@@ -444,7 +444,7 @@
                 });
             }
 
-            // Alternar detalles del metodo de pago seleccionado
+            
             const radiosPago = document.querySelectorAll('input[name="metodoPago"]');
             radiosPago.forEach(radio => {
                 radio.addEventListener('change', () => {
@@ -455,7 +455,7 @@
                 });
             });
 
-            // Funcion para renderizar el resumen en la columna derecha
+            
             function renderizarCheckoutResumen() {
                 if (!listaItemsCheckout) return;
 
@@ -498,10 +498,10 @@
 
             renderizarCheckoutResumen();
 
-            // Escuchar cambios en el carrito para refrescar tambien este resumen
+            
             window.addEventListener('storage', renderizarCheckoutResumen);
 
-            // Manejo del submit de facturacion
+            
             if (formFacturacion) {
                 formFacturacion.addEventListener('submit', async (e) => {
                     e.preventDefault();
@@ -512,7 +512,7 @@
                     if (!carrito.length) { alert('Tu carrito está vacío'); return; }
                     const usuario = JSON.parse(localStorage.getItem('dripclub_usuario') || 'null');
                     if (!usuario?.idUsuario) { alert('Inicia sesión antes de comprar'); return; }
-                    // Los IDs del carrito deben ser IDs numéricos de productos en PostgreSQL.
+                    
                     if (carrito.some(i => !Number.isSafeInteger(Number(i.id)) || Number(i.id) <= 0)) {
                         alert('El carrito todavía usa identificadores de demostración. Conecta primero los productos a /api/productos.');
                         return;
